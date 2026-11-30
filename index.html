@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리듬링 — 말할 곳이 필요한 학생을 위한 쉼터</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --bg-deep:#161a33;
+    --bg-surface:#1e2342;
+    --bg-elevated:#292f57;
+    --bg-elevated-2:#343b6a;
+    --moon:#ffd978;
+    --moon-dim:rgba(255,217,120,.14);
+    --mint:#7fd8c4;
+    --mint-dim:rgba(127,216,196,.14);
+    --rose:#ff8f8f;
+    --rose-dim:rgba(255,143,143,.14);
+    --text-primary:#f7f5f1;
+    --text-muted:#b0b3d1;
+    --text-faint:#7479a3;
+    --border:rgba(255,255,255,.08);
+    --border-soft:rgba(255,255,255,.15);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Pretendard', -apple-system, sans-serif;
+    background:var(--bg-deep); color:var(--text-primary);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    overflow-x:hidden; position:relative;
+  }
+  .ambient{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(460px 360px at 16% 10%, rgba(255,217,120,.13), transparent 70%),
+      radial-gradient(520px 420px at 88% 80%, rgba(127,216,196,.12), transparent 70%),
+      radial-gradient(600px 480px at 45% 105%, rgba(160,140,255,.10), transparent 70%);
+  }
+  .stage{
+    position:relative; z-index:1; display:flex; flex-direction:column; align-items:center;
+    gap:26px; padding:52px 20px 60px; width:100%; max-width:480px;
+  }
+  .intro{ text-align:center; }
+  .eyebrow{ font-size:12px; letter-spacing:.1em; font-weight:600; color:var(--mint); }
+  .wordmark{
+    font-family:'Gowun Batang', serif; font-size:44px; font-weight:700; margin-top:10px;
+    background:linear-gradient(120deg, var(--text-primary) 40%, var(--moon) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tagline{ margin-top:8px; font-size:14.5px; color:var(--text-muted); font-weight:500; line-height:1.6; }
+
+  .phone{
+    position:relative; width:346px; height:718px;
+    background:linear-gradient(180deg,#1a1f3d,#111428); border-radius:46px;
+    border:1px solid var(--border-soft); box-shadow:0 40px 90px -30px rgba(0,0,0,.7), inset 0 0 0 6px #0b0d1d;
+    padding:14px; display:flex; flex-direction:column; overflow:hidden;
+  }
+  .notch{ position:absolute; top:14px; left:50%; transform:translateX(-50%); width:120px; height:22px; background:#0b0d1d; border-radius:0 0 16px 16px; z-index:5; }
+  .screen-wrap{ flex:1; position:relative; border-radius:30px; overflow:hidden; background:var(--bg-surface); }
+  .screen{ position:absolute; inset:0; display:flex; flex-direction:column; padding:34px 18px 14px; overflow-y:auto; animation:fadeIn .35s ease; }
+  .hidden{ display:none !important; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .tabbar{
+    margin-top:10px; height:64px; border-radius:22px; background:var(--bg-elevated); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-around; flex-shrink:0;
+  }
+  .tab{
+    background:none; border:none; color:var(--text-faint); display:flex; flex-direction:column; align-items:center; gap:4px;
+    font-family:inherit; font-size:10.5px; font-weight:600; cursor:pointer; padding:6px 10px; border-radius:12px; transition:color .2s ease;
+  }
+  .tab svg{ width:20px; height:20px; }
+  .tab.active{ color:var(--moon); }
+  .tab.active svg{ filter:drop-shadow(0 0 6px rgba(255,217,120,.5)); }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  .card{ background:var(--bg-elevated); border:1px solid var(--border); border-radius:20px; padding:15px; margin-bottom:12px; }
+  .card-label{ font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.03em; }
+
+  /* home */
+  .hello{ margin-bottom:14px; }
+  .hello small{ font-size:11px; color:var(--text-faint); font-weight:600; }
+  .hello h2{ font-size:19px; font-weight:700; margin-top:3px; line-height:1.4; }
+  .promise{
+    background:linear-gradient(160deg, var(--bg-elevated-2), var(--bg-elevated) 75%);
+    border:1px solid rgba(255,217,120,.3); border-radius:20px; padding:15px; margin-bottom:12px;
+  }
+  .promise-head{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:var(--moon); }
+  .promise ul{ list-style:none; margin-top:10px; }
+  .promise li{ font-size:11.8px; color:var(--text-muted); line-height:1.55; padding:5px 0 5px 20px; position:relative; }
+  .promise li::before{ content:'✓'; position:absolute; left:2px; color:var(--mint); font-weight:800; }
+  .promise li b{ color:var(--text-primary); }
+  .weather-row{ display:flex; gap:8px; margin-top:10px; }
+  .w-btn{
+    flex:1; background:var(--bg-surface); border:1px solid var(--border); border-radius:14px; padding:9px 0 7px;
+    font-family:inherit; color:var(--text-muted); font-size:10.5px; font-weight:600; cursor:pointer; transition:.15s ease;
+  }
+  .w-btn span{ display:block; font-size:20px; margin-bottom:3px; }
+  .w-btn:hover, .w-btn.picked{ border-color:var(--moon); background:var(--moon-dim); color:var(--text-primary); transform:translateY(-2px); }
+  .entry-list{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .entry{
+    display:flex; align-items:center; gap:10px; text-align:left; width:100%;
+    background:var(--bg-surface); border:1px solid var(--border); border-radius:14px; padding:11px 12px;
+    color:var(--text-primary); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .entry:hover{ border-color:var(--mint); }
+  .entry .ic{ font-size:16px; }
+  .entry .arrow{ margin-left:auto; color:var(--text-faint); }
+  .ring-note{ font-size:10.5px; color:var(--text-faint); line-height:1.55; text-align:center; margin-top:4px; }
+
+  /* chat */
+  .chat-header{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .chat-avatar{ width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg, var(--moon), var(--mint)); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .chat-name{ font-size:14px; font-weight:700; }
+  .chat-sub{ font-size:10.5px; color:var(--mint); }
+  .scenario-row{ display:flex; gap:8px; margin-bottom:10px; }
+  .scenario-btn{
+    flex:1; font-family:inherit; font-size:11.5px; font-weight:700; padding:9px 0; border-radius:12px;
+    border:1px solid var(--border-soft); background:var(--bg-elevated); color:var(--text-muted); cursor:pointer;
+  }
+  .scenario-btn.active{ background:var(--moon-dim); border-color:var(--moon); color:var(--moon); }
+  .steps{ display:flex; gap:6px; margin-bottom:12px; }
+  .step{
+    flex:1; font-size:10px; font-weight:700; text-align:center; padding:7px 2px; border-radius:10px;
+    background:var(--bg-elevated); color:var(--text-faint); border:1px solid var(--border);
+  }
+  .step.on{ color:var(--mint); border-color:rgba(127,216,196,.45); background:var(--mint-dim); }
+  .step.alert{ color:var(--rose); border-color:rgba(255,143,143,.5); background:var(--rose-dim); }
+  .msgs{ flex:1; display:flex; flex-direction:column; gap:10px; margin-bottom:10px; }
+  .msg{ max-width:80%; font-size:12.5px; line-height:1.6; padding:10px 13px; border-radius:16px; }
+  .msg.bot{ align-self:flex-start; background:var(--bg-elevated); border:1px solid var(--border); border-bottom-left-radius:4px; }
+  .msg.user{ align-self:flex-end; background:var(--moon); color:#2a2208; font-weight:600; border-bottom-right-radius:4px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; }
+  .chip{
+    font-family:inherit; font-size:11.5px; font-weight:600; color:var(--text-primary); background:var(--bg-elevated);
+    border:1px solid var(--border-soft); border-radius:999px; padding:8px 12px; cursor:pointer;
+  }
+  .chip:hover{ border-color:var(--mint); color:var(--mint); }
+  .note-card{
+    background:var(--mint-dim); border:1px solid rgba(127,216,196,.4); border-radius:16px; padding:12px;
+    font-size:11.5px; color:var(--text-muted); line-height:1.6;
+  }
+  .note-card b{ color:var(--mint); }
+  .note-actions{ display:flex; gap:8px; margin-top:2px; }
+  .note-actions button{ flex:1; font-family:inherit; font-size:11.5px; font-weight:700; padding:9px 0; border-radius:11px; border:1px solid var(--border-soft); cursor:pointer; }
+  .note-actions .primary{ background:var(--mint); color:#0b2a24; border:none; }
+  .note-actions .ghost{ background:transparent; color:var(--text-muted); }
+  .system-banner{
+    align-self:center; font-size:10.5px; font-weight:700; color:var(--moon); background:var(--moon-dim);
+    border:1px solid rgba(255,217,120,.4); padding:6px 12px; border-radius:999px; text-align:center;
+  }
+  .system-banner.red{ color:#ffb4b4; background:var(--rose-dim); border-color:rgba(255,143,143,.5); }
+  .escalation-card{
+    border:1px solid rgba(255,143,143,.55); background:linear-gradient(160deg, rgba(255,143,143,.18), rgba(255,143,143,.05));
+    border-radius:18px; padding:14px;
+  }
+  .escalation-head{ font-size:13px; font-weight:800; color:#ffc2c2; }
+  .escalation-sub{ font-size:11px; color:var(--text-muted); margin:6px 0 10px; line-height:1.6; }
+  .push-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.08); }
+  .push-ic{ width:32px; height:32px; border-radius:10px; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .push-name{ font-size:12px; font-weight:700; }
+  .push-time{ font-size:9.5px; color:var(--text-faint); margin-top:1px; }
+  .push-status{ font-size:10px; margin-left:auto; font-weight:700; }
+  .push-status.done{ color:var(--mint); }
+  .push-status.pending{ color:var(--moon); }
+  .stay{ font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:10px; padding:10px 12px; background:rgba(255,255,255,.05); border-radius:12px; }
+  .composer{ margin-top:auto; display:flex; gap:8px; align-items:center; background:var(--bg-elevated); border:1px solid var(--border); border-radius:16px; padding:6px 6px 6px 14px; flex-shrink:0; }
+  .composer input{ flex:1; background:none; border:none; color:var(--text-primary); font-family:inherit; font-size:12.5px; outline:none; }
+  .composer input::placeholder{ color:var(--text-faint); }
+  .send-btn{ width:32px; height:32px; border-radius:10px; background:var(--moon); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+  /* vault */
+  .vault-head{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .lock{ width:38px; height:38px; border-radius:12px; background:var(--moon-dim); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .vault-title{ font-size:16px; font-weight:700; }
+  .vault-sub{ font-size:11.5px; color:var(--text-muted); line-height:1.6; margin:6px 0 14px; }
+  .rec{ background:var(--bg-elevated); border:1px solid var(--border); border-radius:16px; padding:12px 13px; margin-bottom:10px; }
+  .rec-top{ display:flex; justify-content:space-between; align-items:center; }
+  .rec-date{ font-size:10.5px; color:var(--moon); font-weight:600; }
+  .rec-tag{ font-size:10px; font-weight:700; color:var(--mint); background:var(--mint-dim); padding:3px 8px; border-radius:999px; }
+  .rec-body{ font-size:12.3px; line-height:1.55; margin-top:6px; }
+  .rec-meta{ font-size:10.5px; color:var(--text-faint); margin-top:5px; }
+  .add-btn{
+    width:100%; font-family:inherit; font-size:12.5px; font-weight:700; padding:12px 0; border-radius:14px;
+    background:var(--moon); color:#2a2208; border:none; cursor:pointer; margin-top:2px;
+  }
+  .vault-foot{ font-size:10.5px; color:var(--text-faint); text-align:center; margin-top:10px; line-height:1.55; }
+
+  /* help */
+  .help-title{ font-size:16px; font-weight:700; margin-bottom:4px; }
+  .help-sub{ font-size:11.8px; color:var(--text-muted); margin-bottom:14px; line-height:1.6; }
+  .help-row{ display:flex; align-items:center; gap:12px; padding:11px 2px; border-bottom:1px solid var(--border); }
+  .help-row:last-child{ border-bottom:none; }
+  .help-num{ min-width:46px; text-align:center; font-weight:700; font-size:15px; color:var(--moon); }
+  .help-name{ font-size:12.5px; font-weight:700; }
+  .help-desc{ font-size:10.5px; color:var(--text-faint); margin-top:1px; line-height:1.4; }
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 2px; }
+  .toggle-text b{ display:block; font-size:12.3px; font-weight:700; }
+  .toggle-text span{ font-size:10.5px; color:var(--text-faint); line-height:1.4; display:block; margin-top:2px; }
+  .switch{ width:38px; height:22px; border-radius:999px; background:var(--mint); position:relative; flex-shrink:0; cursor:pointer; transition:.2s; }
+  .switch::after{ content:''; position:absolute; width:16px; height:16px; border-radius:50%; background:#0d1f1d; top:3px; right:3px; transition:.2s; }
+  .switch.off{ background:var(--bg-elevated-2); }
+  .switch.off::after{ right:auto; left:3px; background:var(--text-faint); }
+  .trust-box{ font-size:11px; color:var(--text-muted); line-height:1.65; background:var(--moon-dim); border:1px solid rgba(255,217,120,.3); border-radius:14px; padding:11px 12px; margin-bottom:12px; }
+  .trust-box b{ color:var(--moon); }
+
+  .footnote{ max-width:340px; text-align:center; font-size:11px; color:var(--text-faint); line-height:1.6; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+  @media (max-width:400px){ .phone{ width:92vw; max-width:346px; height:78vh; max-height:718px; } }
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div class="stage">
+
+  <div class="intro">
+    <p class="eyebrow">중·고등학생을 위한 마음 쉼터</p>
+    <h1 class="wordmark">리듬링</h1>
+    <p class="tagline">아무한테도 말 못 한 이야기,<br>여기서는 해도 괜찮아요</p>
+  </div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen-wrap">
+
+      <!-- 쉼터(홈) -->
+      <div class="screen" id="screen-home">
+        <div class="hello">
+          <small>익명 닉네임 · 달토끼</small>
+          <h2>왔구나, 오늘은 어떤 하루였어?</h2>
+        </div>
+
+        <div class="promise">
+          <div class="promise-head">🔒 여기서 한 이야기는 이렇게 지켜져요</div>
+          <ul>
+            <li>이름·학교 없이 <b>닉네임</b>으로만 쓸 수 있어요</li>
+            <li>대화는 <b>나만</b> 볼 수 있고, 부모님·학교에 자동 공유되지 않아요</li>
+            <li>다만 <b>생명이 위험하다고 판단될 때만</b> 널 지키기 위해 어른에게 알려요. 그 전에 먼저 알려줄게요</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-label">오늘 마음 날씨</div>
+          <div class="weather-row">
+            <button class="w-btn" onclick="pickW(this)"><span>☀️</span>맑음</button>
+            <button class="w-btn" onclick="pickW(this)"><span>⛅</span>흐림</button>
+            <button class="w-btn picked" onclick="pickW(this)"><span>🌧️</span>비</button>
+            <button class="w-btn" onclick="pickW(this)"><span>⛈️</span>폭풍</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">어떤 이야기를 하고 싶어?</div>
+          <div class="entry-list">
+            <button class="entry" onclick="openChat('normal')"><span class="ic">💬</span>누가 나를 괴롭히고 있어요<span class="arrow">›</span></button>
+            <button class="entry" onclick="openChat('normal')"><span class="ic">🫂</span>친구 관계가 너무 힘들어요<span class="arrow">›</span></button>
+            <button class="entry" onclick="openChat('normal')"><span class="ic">🌙</span>그냥 외롭고 지쳐요<span class="arrow">›</span></button>
+            <button class="entry" onclick="openChat('crisis')"><span class="ic">🆘</span>지금 정말 버티기 힘들어요<span class="arrow">›</span></button>
+          </div>
+        </div>
+        <p class="ring-note">💍 리듬링 반지(선택)를 연결하면 수면·심박 변화로 지친 신호를 먼저 알아채고 말을 걸어줘요.</p>
+      </div>
+
+      <!-- 이야기(AI 대화) -->
+      <div class="screen hidden" id="screen-chat">
+        <div class="chat-header">
+          <div class="chat-avatar">🌙</div>
+          <div>
+            <div class="chat-name">리아 · 마음 친구</div>
+            <div class="chat-sub">● 비밀은 지켜져요</div>
+          </div>
+        </div>
+        <div class="scenario-row">
+          <button class="scenario-btn active" data-scn="normal" onclick="setScenario('normal')">처음 털어놓기</button>
+          <button class="scenario-btn" data-scn="crisis" onclick="setScenario('crisis')">위기 단계 시연</button>
+        </div>
+        <div class="steps">
+          <div class="step on" id="st1">① 들어주기</div>
+          <div class="step" id="st2">② 같이 정리</div>
+          <div class="step" id="st3">③ 어른 연결</div>
+        </div>
+
+        <div class="msgs" id="msgs-normal">
+          <div class="msg bot">안녕, 달토끼. 와줘서 고마워. 오늘은 무슨 이야기를 하고 싶어?</div>
+          <div class="msg user">반 단톡방에서 애들이 계속 저를 놀려요. 아무한테도 말 못 했어요</div>
+          <div class="msg bot">말해줘서 정말 고마워. 그동안 혼자 참느라 많이 힘들었겠다. 이건 네 잘못이 아니야. 괜찮으면 언제부터 그랬는지 천천히 얘기해줄래?</div>
+          <div class="msg user">한 달쯤 됐어요. 학교 가기가 무서워요</div>
+          <div class="msg bot">학교 가는 게 무서울 만큼 힘들었구나. 네 마음이 그만큼 아프다는 뜻이야. 지금 어떤 걸 해보면 조금 편할까?</div>
+          <div class="chips">
+            <button class="chip" onclick="goTo('vault')">일어난 일 기록해두기</button>
+            <button class="chip" onclick="goTo('help')">도움받을 곳 보기</button>
+            <button class="chip">조금 더 얘기할래요</button>
+          </div>
+          <div class="note-card">
+            <b>💛 기록해두면 힘이 돼요</b><br>
+            메시지 캡처나 날짜를 기록함에 모아두면, 나중에 신고(117)하거나 어른에게 말할 때 도움이 돼요. 기록함은 나만 열 수 있어요.
+          </div>
+          <div class="note-actions">
+            <button class="primary" onclick="goTo('vault')">기록함에 저장</button>
+            <button class="ghost">지금은 괜찮아요</button>
+          </div>
+        </div>
+
+        <div class="msgs hidden" id="msgs-crisis">
+          <div class="msg bot">달토끼, 오늘은 평소보다 많이 지쳐 보여. 무슨 일 있었어?</div>
+          <div class="msg user">애들이 계속 괴롭혀서... 더는 못 버티겠어. 사라지고 싶어</div>
+          <div class="system-banner">① 위험 신호 감지 · AI가 먼저 곁에 머물러요</div>
+          <div class="msg bot">그렇게까지 힘들었구나. 말해줘서 고마워, 지금 혼자가 아니야. 천천히 숨 한 번 같이 쉬어볼까? 지금 안전한 곳에 있어?</div>
+          <div class="msg user">...잘 모르겠어. 진짜 끝내고 싶어</div>
+          <div class="system-banner">② 같이 정리 · 믿을 수 있는 어른과 연결 제안</div>
+          <div class="msg bot">네 안전이 제일 중요해. 109(자살예방 상담, 24시간)에 지금 같이 전화해볼까? 믿는 어른에게 내가 대신 알려줄 수도 있어.</div>
+          <div class="msg user">...아무 말도 하기 싫어</div>
+          <div class="system-banner red">③ 결정적 위험 확인 · 안전을 위해 어른에게 알려요</div>
+          <div class="escalation-card">
+            <div class="escalation-head">🚨 널 지키기 위해 연락을 시작했어요</div>
+            <div class="escalation-sub">혼내려는 게 아니야. 지금은 네 안전이 가장 중요해서 아래 순서로 알려요. 연락 중에도 나는 계속 여기 있을게.</div>
+            <div class="push-row">
+              <div class="push-ic">👩</div>
+              <div><div class="push-name">보호자 (내가 정해둔 사람)</div><div class="push-time mono">"지금 도움이 필요해요. 바로 연락 주세요"</div></div>
+              <div class="push-status done">전송됨</div>
+            </div>
+            <div class="push-row">
+              <div class="push-ic">🚓</div>
+              <div><div class="push-name">112 경찰</div><div class="push-time mono">보호자 무응답 시 위치 전달</div></div>
+              <div class="push-status pending">대기</div>
+            </div>
+            <div class="push-row">
+              <div class="push-ic">🚑</div>
+              <div><div class="push-name">119 구급</div><div class="push-time mono">즉시 위험 시 출동 요청</div></div>
+              <div class="push-status pending">대기</div>
+            </div>
+            <div class="stay">💬 전달하는 건 "도움이 필요하다"는 신호와 위치뿐이에요. 대화 내용 전체는 공유되지 않아요.</div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <input type="text" placeholder="리아에게 편하게 말해봐">
+          <button class="send-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2a2208" stroke-width="2.4"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- 기록함 -->
+      <div class="screen hidden" id="screen-vault">
+        <div class="vault-head">
+          <div class="lock">🔐</div>
+          <div class="vault-title">나만의 기록함</div>
+        </div>
+        <p class="vault-sub">있었던 일을 날짜별로 모아두는 곳이에요. 나만 열 수 있고, 신고하거나 어른에게 말할 때 근거가 돼요.</p>
+        <div id="records">
+          <div class="rec">
+            <div class="rec-top"><span class="rec-date mono">11.27 (금)</span><span class="rec-tag">단톡방</span></div>
+            <div class="rec-body">단톡방에서 내 사진으로 놀림. 욕설 메시지 3건.</div>
+            <div class="rec-meta">📎 캡처 3장 보관 중</div>
+          </div>
+          <div class="rec">
+            <div class="rec-top"><span class="rec-date mono">11.24 (화)</span><span class="rec-tag">복도</span></div>
+            <div class="rec-body">쉬는 시간에 내 필통을 숨기고 웃음거리로 삼음.</div>
+            <div class="rec-meta">👀 본 친구 2명</div>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addRec()">＋ 오늘 일어난 일 기록하기</button>
+        <p class="vault-foot">기록은 암호화돼 보관돼요. 내가 직접 선택하기 전에는 누구에게도 공유되지 않아요.</p>
+      </div>
+
+      <!-- 도움받기 -->
+      <div class="screen hidden" id="screen-help">
+        <div class="help-title">도움받기</div>
+        <p class="help-sub">혼자 해결하려 하지 않아도 돼요. 무엇을 할지는 내가 골라요.</p>
+        <div class="card">
+          <div class="help-row">
+            <div class="help-num mono">117</div>
+            <div><div class="help-name">학교폭력 신고센터</div><div class="help-desc">24시간 · 신고와 상담</div></div>
+          </div>
+          <div class="help-row">
+            <div class="help-num mono">1388</div>
+            <div><div class="help-name">청소년 상담</div><div class="help-desc">전화·문자·채팅 · 비밀 보장</div></div>
+          </div>
+          <div class="help-row">
+            <div class="help-num mono">109</div>
+            <div><div class="help-name">자살예방 상담전화</div><div class="help-desc">24시간 · 지금 힘들 때</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label" style="margin-bottom:4px;">내가 믿는 어른</div>
+          <div class="help-row">
+            <div class="help-num">👩</div>
+            <div><div class="help-name">엄마</div><div class="help-desc">내가 직접 정한 보호자</div></div>
+          </div>
+          <div class="help-row">
+            <div class="help-num">🧑‍🏫</div>
+            <div><div class="help-name">담임 선생님</div><div class="help-desc">내가 허락할 때만 알려요</div></div>
+          </div>
+        </div>
+        <div class="trust-box">
+          <b>🔒 약속</b> 자동 연락은 <b>목숨이 위험하다고 판단될 때만</b> 작동해요. 그 전 단계는 항상 내가 고르고, 연락이 가기 전에 먼저 알려줘요.
+        </div>
+        <div class="card">
+          <div class="toggle-row">
+            <div class="toggle-text"><b>위험할 때 보호자에게 알림</b><span>1단계 · 도움이 필요하다는 신호만 전달</span></div>
+            <div class="switch" onclick="this.classList.toggle('off')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><b>보호자 무응답 시 112·119</b><span>2단계 · 위치만 전달, 대화 내용은 비공개</span></div>
+            <div class="switch" onclick="this.classList.toggle('off')"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <nav class="tabbar">
+      <button class="tab active" data-target="home" onclick="goTo('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>쉼터
+      </button>
+      <button class="tab" data-target="chat" onclick="goTo('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-8.9 8.5 9 9 0 01-3.6-.7L3 21l1.3-4.2A8.4 8.4 0 013 11.5 8.4 8.4 0 0112 3a8.7 8.7 0 019 8.5z"/></svg>이야기
+      </button>
+      <button class="tab" data-target="vault" onclick="goTo('vault')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>기록함
+      </button>
+      <button class="tab" data-target="help" onclick="goTo('help')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2.2 4.5 5.6 4a5 5 0 016.4 2.2A5 5 0 0118.4 4c3.4.5 5.1 4 3.6 7.7C19.5 16.4 12 21 12 21z"/></svg>도움받기
+      </button>
+    </nav>
+  </div>
+
+  <p class="footnote">리듬링은 전문 심리상담·의료를 대체하지 않아요. 지금 위험하다면 112·119, 마음이 힘들 땐 109·1388에 바로 연락하세요.</p>
+</div>
+
+<script>
+  function goTo(name){
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById('screen-' + name).classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.target === name));
+  }
+  function openChat(scn){ goTo('chat'); setScenario(scn); }
+  function pickW(btn){
+    btn.parentElement.querySelectorAll('.w-btn').forEach(b => b.classList.remove('picked'));
+    btn.classList.add('picked');
+  }
+  function setScenario(name){
+    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('active', b.dataset.scn === name));
+    document.getElementById('msgs-normal').classList.toggle('hidden', name !== 'normal');
+    document.getElementById('msgs-crisis').classList.toggle('hidden', name !== 'crisis');
+    const s1 = document.getElementById('st1'), s2 = document.getElementById('st2'), s3 = document.getElementById('st3');
+    [s1,s2,s3].forEach(s => s.className = 'step');
+    if(name === 'normal'){ s1.classList.add('on'); s2.classList.add('on'); }
+    else { s1.classList.add('on'); s2.classList.add('on'); s3.classList.add('alert'); }
+  }
+  function addRec(){
+    const box = document.getElementById('records');
+    const el = document.createElement('div');
+    el.className = 'rec';
+    el.innerHTML = '<div class="rec-top"><span class="rec-date mono">11.30 (월)</span><span class="rec-tag">새 기록</span></div><div class="rec-body">오늘 있었던 일을 여기에 적어요. 사진이나 캡처도 함께 보관할 수 있어요.</div><div class="rec-meta">✏️ 방금 추가됨</div>';
+    box.insertBefore(el, box.firstChild);
+  }
+  setScenario('normal');
+</script>
+</body>
+</html>
